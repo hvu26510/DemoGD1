@@ -1,0 +1,38 @@
+using Microsoft.EntityFrameworkCore;
+using Test.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+//Cấu hình kết nối đến SQL Server
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+//Đăng ký dịch vụ cho NhanVienController
+builder.Services.AddControllers();
+
+//Đăng ký dịch vụ Swagger/OpenAPI
+builder.Services.AddSwaggerGen();
+
+
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+// Enable middleware to serve generated Swagger as a JSON endpoint and the Swagger UI.
+app.UseSwagger();
+app.UseSwaggerUI();
+// Cấu hình cho Controller
+app.MapControllers();
+
+app.UseHttpsRedirection();
+
+app.Run();
+
