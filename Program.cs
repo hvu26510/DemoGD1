@@ -20,6 +20,7 @@ builder.Services.AddSwaggerGen();
 
 //Đăng ký dịch vụ FakeUserService
 builder.Services.AddSingleton<FakeUserService>();
+// Cấu hình xác thực bằng cookie
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -30,6 +31,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 // Cấu hình phân quyền
 builder.Services.AddAuthorization(options =>
 {
+    // Thêm các chính sách phân quyền nếu cần
     options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
     options.AddPolicy("UserOnly", policy => policy.RequireRole("User"));
 });
@@ -49,7 +51,7 @@ app.UseSwaggerUI();
 // Cấu hình cho Controller
 app.MapControllers();
 
-// Cấu hình xác thực và phân quyền
+// Cấu hình xác thực và phân quyền (phải đúng thứ tự)
 app.UseAuthentication();
 app.UseAuthorization();
 
