@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Test.Data;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Test.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +18,21 @@ builder.Services.AddControllers();
 //Đăng ký dịch vụ Swagger/OpenAPI
 builder.Services.AddSwaggerGen();
 
+//Đăng ký dịch vụ FakeUserService
+builder.Services.AddSingleton<FakeUserService>();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login"; // Đường dẫn đến trang đăng nhập
+        options.AccessDeniedPath = "/access-denied"; // Đường dẫn đến trang từ chối truy cập
+    });
+
+// Cấu hình phân quyền
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("UserOnly", policy => policy.RequireRole("User"));
+});
 
 builder.Services.AddOpenApi();
 
@@ -31,6 +48,10 @@ app.UseSwagger();
 app.UseSwaggerUI();
 // Cấu hình cho Controller
 app.MapControllers();
+
+// Cấu hình xác thực và phân quyền
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseHttpsRedirection();
 
